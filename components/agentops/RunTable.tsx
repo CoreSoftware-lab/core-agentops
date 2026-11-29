@@ -232,7 +232,7 @@ function FilterPanel({ filters, onChange, agents, onClear, hasActiveFilters }: F
             {/* Agent */}
             <div>
               <label className="block text-sm font-medium mb-1">Agent</label>
-              <Select value={filters.agent} onValueChange={(v) => onChange({ agent: v })}>
+              <Select value={filters.agent} onValueChange={(v) => onChange({ agent: v ?? "" })}>
                 <SelectTrigger>
                   <SelectValue placeholder="All agents" />
                 </SelectTrigger>
@@ -248,7 +248,7 @@ function FilterPanel({ filters, onChange, agents, onClear, hasActiveFilters }: F
             {/* Status */}
             <div>
               <label className="block text-sm font-medium mb-1">Status</label>
-              <Select value={filters.status} onValueChange={(v) => onChange({ status: v })}>
+              <Select value={filters.status} onValueChange={(v) => onChange({ status: v ?? "" })}>
                 <SelectTrigger>
                   <SelectValue placeholder="All statuses" />
                 </SelectTrigger>
@@ -550,8 +550,8 @@ export function RunTable({
       }
     };
     
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown as unknown as EventListener);
+    return () => document.removeEventListener("keydown", handleKeyDown as unknown as EventListener);
   }, [runs, rowFocusIndex, onRunClick]);
   
   // Sync row focus with selection
@@ -662,12 +662,7 @@ export function RunTable({
             <div className="text-sm text-muted-foreground">
               Page {page} of {totalPages} • {totalCount} total
             </div>
-            <Pagination
-              currentPage={page}
-              totalPages={totalPages}
-              onPageChange={onPageChange}
-              className="flex items-center gap-1"
-            >
+            <Pagination className="flex items-center gap-1">
               <Button
                 variant="outline"
                 size="icon"
@@ -717,7 +712,7 @@ export function RunTable({
       {/* Page Size Selector */}
       <div className="flex items-center justify-end gap-2 text-sm text-muted-foreground">
         <span>Rows per page:</span>
-        <Select value={pageSize.toString()} onValueChange={(v) => onPageSizeChange(parseInt(v))}>
+        <Select value={String(pageSize)} onValueChange={(v) => { if (v) onPageSizeChange(parseInt(v)) }}>
           <SelectTrigger className="w-[140px]">
             <SelectValue />
           </SelectTrigger>
@@ -733,4 +728,3 @@ export function RunTable({
 }
 
 // Need to import useState for FilterPanel
-import { useState } from "react";

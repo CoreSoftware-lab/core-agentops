@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import { useState, useCallback } from "react";
 import { toast } from "sonner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // ============================================================================
 // Types
@@ -116,24 +117,24 @@ function useCopyToClipboard() {
 // ============================================================================
 
 interface ApiKeyPopoverProps {
-  key: ApiKey;
+  apiKey: ApiKey;
   fullKey: string; // Only shown once on creation
   onRevoke: () => Promise<void>;
   onCopy: () => void;
 }
 
-function ApiKeyPopover({ key, fullKey, onRevoke, onCopy }: ApiKeyPopoverProps) {
+function ApiKeyPopover({ apiKey, fullKey, onRevoke, onCopy }: ApiKeyPopoverProps) {
   const [showFullKey, setShowFullKey] = useState(false);
   const { copied, copy } = useCopyToClipboard();
   
   const handleCopy = async () => {
-    const success = await copy(showFullKey ? fullKey : `${key.key_prefix}••••••••`);
+    const success = await copy(showFullKey ? fullKey : `${apiKey.key_prefix}••••••••`);
     if (success) onCopy();
   };
   
   return (
     <Popover>
-      <PopoverTrigger asChild>
+      <PopoverTrigger>
         <Button variant="ghost" size="icon" className="h-8 w-8">
           <Key className="h-4 w-4" />
         </Button>
@@ -144,9 +145,9 @@ function ApiKeyPopover({ key, fullKey, onRevoke, onCopy }: ApiKeyPopoverProps) {
             <div className="flex items-center gap-2">
               <Key className="h-4 w-4 text-muted-foreground" />
               <div>
-                <p className="font-medium text-sm">{key.name}</p>
+                <p className="font-medium text-sm">{apiKey.name}</p>
                 <p className="text-xs text-muted-foreground font-mono">
-                  {showFullKey ? fullKey : `${key.key_prefix}••••••••`}
+                  {showFullKey ? fullKey : `${apiKey.key_prefix}••••••••`}
                 </p>
               </div>
             </div>
@@ -163,16 +164,16 @@ function ApiKeyPopover({ key, fullKey, onRevoke, onCopy }: ApiKeyPopoverProps) {
           <div className="border-t pt-2 space-y-2 px-2">
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Created</span>
-              <span>{formatRelativeTime(key.created_at)}</span>
+              <span>{formatRelativeTime(apiKey.created_at)}</span>
             </div>
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>Last used</span>
-              <span>{key.last_used_at ? formatRelativeTime(key.last_used_at) : "Never"}</span>
+              <span>{apiKey.last_used_at ? formatRelativeTime(apiKey.last_used_at) : "Never"}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
               <span>Status</span>
-              <Badge variant={key.is_active ? "default" : "outline"} className="text-xs">
-                {key.is_active ? "Active" : "Revoked"}
+              <Badge variant={apiKey.is_active ? "default" : "outline"} className="text-xs">
+                {apiKey.is_active ? "Active" : "Revoked"}
               </Badge>
             </div>
           </div>
@@ -182,7 +183,7 @@ function ApiKeyPopover({ key, fullKey, onRevoke, onCopy }: ApiKeyPopoverProps) {
               <Copy className="h-3.5 w-3.5 mr-1" />
               {copied === "Copied!" ? "Copied!" : "Copy"}
             </Button>
-            {key.is_active && (
+            {apiKey.is_active && (
               <Button variant="destructive" size="sm" className="flex-1" onClick={onRevoke}>
                 <Trash2 className="h-3.5 w-3.5 mr-1" />
                 Revoke
@@ -295,10 +296,9 @@ function ProjectCard({ project, onEdit, onDelete, onCreateApiKey }: ProjectCardP
           <div className="space-y-2">
             {project.api_keys.map((key) => (
               <ApiKeyPopover
-                key={key.id}
-                key={key}
+                apiKey={key}
                 fullKey={newApiKey?.key || ""}
-                onRevoke={() => {}}
+                onRevoke={async () => {}}
                 onCopy={() => {}}
               />
             ))}

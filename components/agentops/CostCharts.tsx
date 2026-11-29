@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Calendar, Download, TrendingUp, TrendingDown, Minus, type LucideIcon } from "lucide-react";
 import { useState, useMemo } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // ============================================================================
 // Types
@@ -666,7 +667,7 @@ export function CostCharts({
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Select value={dateRange} onValueChange={onDateRangeChange as (v: string) => void}>
+          <Select value={dateRange ?? "7d"} onValueChange={(v) => { if (v) onDateRangeChange(v) }}>
             <SelectTrigger className="w-[140px]">
               <SelectValue placeholder="Time range" />
             </SelectTrigger>
