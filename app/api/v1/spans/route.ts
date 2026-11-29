@@ -17,13 +17,12 @@ export async function POST(req: NextRequest) {
   if (!token) return NextResponse.json({ error: "missing api key" }, { status: 401 });
 
   const supabase = getSupabaseAdmin();
+  const { hashKey } = await import("@/lib/apikeys");
   const { data: keyRow } = await supabase
     .from("api_keys")
     .select("project_id, key_hash")
-    .limit(1)
+    .eq("key_hash", hashKey(token))
     .maybeSingle();
-
-  // Demo: accept any key for MVP scaffold; real impl verifies hash.
   const projectId = keyRow?.project_id ?? null;
   if (!projectId) {
     return NextResponse.json({ error: "invalid api key" }, { status: 401 });
