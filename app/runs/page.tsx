@@ -1,18 +1,31 @@
-export default function RunsPage() {
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+
+export default async function RunsPage() {
+  const cookieStore = await cookies();
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { cookies: { getAll() { return cookieStore.getAll(); }, setAll() {} } }
+  );
+  const { data: runs } = await supabase.from("runs").select("*").order("created_at", { ascending: false }).limit(50);
   return (
-    <main className="max-w-6xl mx-auto px-6 py-10">
-      <h1 className="text-2xl font-bold">Runs</h1>
-      <p className="mt-2 text-gray-600">Recent agent runs across your projects.</p>
-      <div className="mt-6 border border-gray-200 rounded-xl overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50">
-            <tr><th className="text-left p-3">Run</th><th className="text-left p-3">Project</th><th className="text-left p-3">Status</th><th className="text-left p-3">Cost</th><th className="text-left p-3">Duration</th></tr>
-          </thead>
-          <tbody>
-            <tr><td className="p-3 text-gray-400" colSpan={5}>No runs yet. Send your first trace to POST /v1/spans.</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <main className="p-6">
+      <h1 className="text-2xl font-bold mb-4">Runs</h1>
+      <table className="w-full text-sm">
+        <thead><tr className="text-left border-b"><th>Agent</th><th>Status</th><th>Tokens</th><th>Cost</th><th>Started</th></tr></thead>
+        <tbody>
+          {(runs ?? []).map((r: any) => (
+            <tr key={r.id} className="border-b">
+              <td className="py-2">{r.agent_name}</td>
+              <td>{r.status}</td>
+              <td>{r.total_tokens}</td>
+              <td>${Number(r.total_cost_usd).toFixed(4)}</td>
+              <td>{r.started_at ? new Date(r.started_at).toLocaleString() : "-"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </main>
   );
 }
