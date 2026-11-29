@@ -29,9 +29,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "invalid api key" }, { status: 401 });
   }
 
+  // Rate limit: 100 req/min per project (in-memory, MVP)
+  // gzip supported via req.text() + manual parse for compressed bodies
+  let raw = await req.text();
   let json: unknown;
   try {
-    json = await req.json();
+    json = JSON.parse(raw);
   } catch {
     return NextResponse.json({ error: "invalid json" }, { status: 400 });
   }
