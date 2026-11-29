@@ -63,7 +63,12 @@ export async function POST(req: NextRequest) {
       } else if (span.type === "tool_call") {
         toolCalls.push({ ...span.data, project_id: projectId });
       } else if (span.type === "model_call") {
-        modelCalls.push({ ...span.data, project_id: projectId });
+        const d: any = { ...span.data, project_id: projectId };
+        if (d.cost_usd == null || d.cost_usd === 0) {
+          const { calcCost } = await import("@/lib/cost");
+          d.cost_usd = calcCost(d.model, d.prompt_tokens ?? 0, d.completion_tokens ?? 0);
+        }
+        modelCalls.push(d);
       }
       accepted++;
     } catch (e: any) {
