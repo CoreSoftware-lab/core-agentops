@@ -27,6 +27,11 @@ export async function POST(req: NextRequest) {
   if (!projectId) {
     return NextResponse.json({ error: "invalid api key" }, { status: 401 });
   }
+  const { checkRateLimit } = await import("@/lib/ratelimit");
+  const rl = checkRateLimit(projectId);
+  if (!rl.ok) {
+    return NextResponse.json({ error: "rate limited" }, { status: 429, headers: { "Retry-After": String(rl.retryAfter) } });
+  }
 
   // Rate limit: 100 req/min per project (in-memory, MVP)
   // gzip supported via req.text() + manual parse for compressed bodies
